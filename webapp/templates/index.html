@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S - Voice Assistant</title>
+    <link rel="stylesheet" href="/static/css/jarvis.css">
+    <link rel="stylesheet" href="/static/css/holographic-orb.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">◈</span>
+                <h1>J.A.R.V.I.S</h1>
+            </div>
+            <div class="header-controls">
+                <button id="minimizeBtn" class="icon-btn" title="Minimize">─</button>
+                <button id="settingsBtn" class="icon-btn" title="Settings">⚙</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Holographic Orb Visualization -->
+            <div class="orb-section glass-panel" id="orbSection" data-state="idle">
+                <!-- Tech Frame Corners -->
+                <div class="tech-corner top-left"></div>
+                <div class="tech-corner top-right"></div>
+                <div class="tech-corner bottom-left"></div>
+                <div class="tech-corner bottom-right"></div>
+
+                <!-- Holographic Grid Background -->
+                <div class="holographic-grid"></div>
+
+                <!-- Scan Line Effect -->
+                <div class="scan-line"></div>
+
+                <!-- Floating Particles -->
+                <div class="floating-particle"></div>
+                <div class="floating-particle"></div>
+                <div class="floating-particle"></div>
+                <div class="floating-particle"></div>
+                <div class="floating-particle"></div>
+                <div class="floating-particle"></div>
+                <div class="floating-particle"></div>
+                <div class="floating-particle"></div>
+                <div class="floating-particle"></div>
+
+                <!-- The Holographic Orb Container -->
+                <div id="holographicOrb" class="holographic-orb-container"></div>
+
+                <!-- Status Text Below Orb -->
+                <div class="orb-status-text" id="orbStatusText">SYSTEM READY</div>
+            </div>
+
+            <!-- Status Panel -->
+            <div class="status-panel glass-panel">
+                <div class="status-indicator" id="statusIndicator">
+                    <div class="pulse-ring"></div>
+                    <div class="status-dot"></div>
+                </div>
+                <span class="status-text" id="statusText">Ready</span>
+            </div>
+
+            <!-- Hidden Waveform Canvas for Audio Analysis -->
+            <canvas id="waveformCanvas" style="display: none;"></canvas>
+
+            <!-- Current Transcript -->
+            <div class="transcript-panel glass-panel">
+                <div class="panel-header">
+                    <span class="panel-icon">🎤</span>
+                    <span>You said</span>
+                </div>
+                <p class="transcript-text" id="transcriptText">Say something...</p>
+            </div>
+
+            <!-- Response Panel -->
+            <div class="response-panel glass-panel">
+                <div class="panel-header">
+                    <span class="panel-icon">🤖</span>
+                    <span>Jarvis</span>
+                </div>
+                <p class="response-text" id="responseText">Hello! I'm Jarvis, your voice assistant.</p>
+            </div>
+
+            <!-- Conversation History -->
+            <div class="history-panel glass-panel">
+                <div class="panel-header">
+                    <span class="panel-icon">📜</span>
+                    <span>Conversation History</span>
+                    <button id="clearHistoryBtn" class="small-btn">Clear</button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Control Bar -->
+        <footer class="control-bar">
+            <!-- Voice Selection -->
+            <select id="voiceSelect" class="voice-select">
+                <option value="en-IN-NeerjaNeural">Neerja (Indian)</option>
+                <option value="en-IN-PrabhatNeural">Prabhat (Indian)</option>
+                <option value="en-US-JennyNeural">Jenny (US)</option>
+                <option value="en-US-GuyNeural">Guy (US)</option>
+                <option value="en-GB-SoniaNeural">Sonia (UK)</option>
+            </select>
+
+            <!-- Main Listen Button -->
+            <button id="listenBtn" class="listen-btn">
+                <span class="btn-icon">🎤</span>
+                <span class="btn-text">Start Listening</span>
+            </button>
+
+            <!-- Stop Button -->
+            <button id="stopBtn" class="stop-btn" style="display: none;">
+                <span class="btn-icon">⏹</span>
+                <span class="btn-text">Stop</span>
+            </button>
+        </footer>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal" style="display: none;">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button class="close-btn" onclick="closeSettings()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-row">
+                    <label>Wake Word Detection ("Jarvis")</label>
+                    <input type="checkbox" id="wakeWordEnabled" onchange="jarvis.saveSettings()">
+                </div>
+                <div class="setting-row">
+                    <label>Speak to Interrupt</label>
+                    <input type="checkbox" id="interruptEnabled" onchange="jarvis.saveSettings()">
+                </div>
+                <div class="setting-row">
+                    <label>Model</label>
+                    <span id="modelInfo" style="color: var(--primary-color);">Medium (High Accuracy)</span>
+                </div>
+            </div>
+            <div class="modal-footer"
+                style="padding: 15px 20px; border-top: 1px solid rgba(255,255,255,0.1); text-align: right;">
+                <button class="listen-btn" style="padding: 10px 24px; font-size: 14px;"
+                    onclick="closeSettings()">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+    <script src="/static/js/waveform.js"></script>
+    <script src="/static/js/holographic-orb.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+
+</html>

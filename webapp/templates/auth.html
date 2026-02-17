@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S - Authentication</title>
+    <link rel="stylesheet" href="/static/css/jarvis.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        .auth-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        .auth-logo {
+            margin-bottom: 30px;
+        }
+
+        .auth-logo h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 36px;
+            background: linear-gradient(90deg, #00d4ff, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .camera-container {
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--primary-color);
+            position: relative;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .camera-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-container canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% {
+                top: 0;
+            }
+
+            100% {
+                top: 100%;
+            }
+        }
+
+        .auth-status {
+            margin: 20px 0;
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .auth-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .auth-btn.primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: 0 4px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .auth-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(0, 212, 255, 0.5);
+        }
+
+        .auth-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid var(--border-glass);
+        }
+
+        .auth-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .register-form {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .register-form input {
+            width: 100%;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .register-form input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .success-message {
+            color: var(--success-color);
+            font-size: 18px;
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .skip-link {
+            margin-top: 30px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .skip-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .skip-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card glass-panel">
+            <div class="auth-logo">
+                <span style="font-size: 48px; color: var(--primary-color);">◈</span>
+                <h1>J.A.R.V.I.S</h1>
+                <p style="color: var(--text-secondary);">Face Authentication</p>
+            </div>
+
+            <!-- Camera Feed -->
+            <div class="camera-container" id="cameraContainer">
+                <video id="video" autoplay playsinline></video>
+                <canvas id="overlay"></canvas>
+                <div class="scan-line" id="scanLine" style="display: none;"></div>
+            </div>
+
+            <!-- Status -->
+            <div class="auth-status" id="authStatus">
+                Initializing camera...
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-message" id="errorMessage" style="display: none;"></div>
+
+            <!-- Auth Buttons -->
+            <div class="auth-buttons" id="authButtons">
+                <button class="auth-btn primary" id="loginBtn" onclick="authenticate()">
+                    Authenticate
+                </button>
+                <button class="auth-btn secondary" id="registerBtn" onclick="showRegister()">
+                    New User
+                </button>
+            </div>
+
+            <!-- Register Form -->
+            <div class="register-form glass-panel" id="registerForm">
+                <input type="text" id="usernameInput" placeholder="Enter your name" maxlength="30">
+                <div class="auth-buttons">
+                    <button class="auth-btn primary" onclick="register()">Register Face</button>
+                    <button class="auth-btn secondary" onclick="hideRegister()">Cancel</button>
+                </div>
+            </div>
+
+            <!-- Skip Link -->
+            <div class="skip-link">
+                <a href="/">Skip authentication →</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let video = document.getElementById('video');
+        let canvas = document.getElementById('overlay');
+        let ctx = canvas.getContext('2d');
+        let stream = null;
+
+        // Initialize camera
+        async function initCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user', width: 640, height: 480 }
+                });
+                video.srcObject = stream;
+                updateStatus('Camera ready. Look at the camera.');
+            } catch (err) {
+                console.error('Camera error:', err);
+                updateStatus('Camera not available. Authentication disabled.');
+                document.getElementById('loginBtn').disabled = true;
+                document.getElementById('registerBtn').disabled = true;
+            }
+        }
+
+        // Capture frame as base64
+        function captureFrame() {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+            return canvas.toDataURL('image/jpeg').split(',')[1];
+        }
+
+        // Update status text
+        function updateStatus(text) {
+            document.getElementById('authStatus').textContent = text;
+        }
+
+        // Show error
+        function showError(text) {
+            const el = document.getElementById('errorMessage');
+            el.textContent = text;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 5000);
+        }
+
+        // Show/hide register form
+        function showRegister() {
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('authButtons').style.display = 'none';
+        }
+
+        function hideRegister() {
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('authButtons').style.display = 'flex';
+        }
+
+        // Authenticate
+        async function authenticate() {
+            updateStatus('Scanning face...');
+            document.getElementById('scanLine').style.display = 'block';
+
+            try {
+                const faceImage = captureFrame();
+
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ face_image: faceImage })
+                });
+
+                const result = await response.json();
+                document.getElementById('scanLine').style.display = 'none';
+
+                if (result.authenticated) {
+                    updateStatus(`Welcome, ${result.username}!`);
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1500);
+                } else {
+                    showError(result.error || 'Authentication failed');
+                    updateStatus('Try again or register as new user.');
+                }
+            } catch (err) {
+                document.getElementById('scanLine').style.display = 'none';
+                showError('Authentication error: ' + err.message);
+                updateStatus('Error occurred. Please try again.');
+            }
+        }
+
+        // Register new user
+        async function register() {
+            const username = document.getElementById('usernameInput').value.trim();
+            if (!username) {
+                showError('Please enter your name');
+                return;
+            }
+
+            updateStatus('Registering face...');
+            document.getElementById('scanLine').style.display = 'block';
+
+            try {
+                const faceImage = captureFrame();
+
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: username,
+                        face_image: faceImage
+                    })
+                });
+
+                const result = await response.json();
+                document.getElementById('scanLine').style.display = 'none';
+
+                if (result.success) {
+                    updateStatus(`Registered! Welcome, ${username}!`);
+                    hideRegister();
+                    // Auto-authenticate
+                    setTimeout(authenticate, 1000);
+                } else {
+                    showError(result.error || 'Registration failed');
+                    updateStatus('Please try again.');
+                }
+            } catch (err) {
+                document.getElementById('scanLine').style.display = 'none';
+                showError('Registration error: ' + err.message);
+                updateStatus('Error occurred. Please try again.');
+            }
+        }
+
+        // Check auth status on load
+        async function checkAuthStatus() {
+            try {
+                const response = await fetch('/api/auth/status');
+                const status = await response.json();
+
+                if (status.authenticated) {
+                    updateStatus(`Already logged in as ${status.username}`);
+                    setTimeout(() => window.location.href = '/', 1000);
+                } else if (status.registered_users === 0) {
+                    updateStatus('No users registered. Please register first.');
+                    showRegister();
+                }
+            } catch (err) {
+                console.error('Status check error:', err);
+            }
+        }
+
+        // Initialize
+        initCamera();
+        checkAuthStatus();
+    </script>
+</body>
+
+</html>

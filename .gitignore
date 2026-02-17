@@ -1,0 +1,53 @@
+# ========================
+# Secrets & Credentials
+# ========================
+.env
+credentials.json
+*.pickle
+token.json
+
+# ========================
+# Python
+# ========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ========================
+# Virtual Environment
+# ========================
+.venv/
+venv/
+env/
+
+# ========================
+# ML Models (too large for GitHub)
+# ========================
+models/
+
+# ========================
+# Personal / Runtime Data
+# ========================
+face_data/
+memory_data/
+
+# ========================
+# IDE / Editor
+# ========================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ========================
+# Logs
+# ========================
+*.log
