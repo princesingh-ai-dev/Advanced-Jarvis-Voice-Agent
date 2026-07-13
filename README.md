@@ -1,5 +1,5 @@
 # J.A.R.V.I.S. - Advanced Voice-Activated AI Assistant
-### *Final Year Minor Project Summary*
+### *Final Year Major Project Summary*
 
 ![Status](https://img.shields.io/badge/Status-Operational-brightgreen?style=for-the-badge&logo=rocket)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python)
